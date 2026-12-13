@@ -1,14 +1,16 @@
-import { useState } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Register from './pages/Register/Register'
+import Login from './pages/login/Login'
+import { AuthProvider } from './context/AuthContext'
 function App() {
-    const [count, setCount] = useState(0)
-
     return (
         <BrowserRouter>
-            <Routes>
-                <Route path="/register" element={<Register />} />
-            </Routes>
+            <AuthProvider>
+                <Routes>
+                    <Route path="/register" element={<Register />} />
+                    <Route path="/login" element={<Login />} />
+                </Routes>
+            </AuthProvider>
         </BrowserRouter>
     )
 }
