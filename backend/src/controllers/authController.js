@@ -1,3 +1,4 @@
+const { setRefreshCookie } = require('../utils/cookie')
 const createError = require('../utils/response')
 const authService = require('../services/authService')
 
@@ -18,6 +19,28 @@ exports.register = async (req, res, next) => {
 
         console.error('Registration error:', error)
 
+        next(error)
+    }
+}
+
+exports.login = async (req, res, next) => {
+    try {
+        const userAgent = req.get('user-agent')
+        const ipAddress = req.ip
+        const userData = await authService.login(req.body, userAgent, ipAddress)
+
+        setRefreshCookie(res, userData.refreshToken)
+
+        return res.status(200).json({
+            message: 'Login successful',
+            accessToken: userData.accessToken,
+            user: {
+                id: userData.user._id,
+                name: userData.user.name,
+                email: userData.user.email,
+            },
+        })
+    } catch (error) {
         next(error)
     }
 }

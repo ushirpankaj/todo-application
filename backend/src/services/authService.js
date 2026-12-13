@@ -1,6 +1,12 @@
 const User = require('../models/User')
+const Session = require('../models/Session')
 const bcrypt = require('bcrypt')
 const createError = require('../utils/response')
+const {
+    generateAccessToken,
+    generateRefreshToken,
+    hashToken,
+} = require('../utils/token')
 
 exports.register = async (userData) => {
     const { name, email, password, confirmPassword } = userData
@@ -55,4 +61,40 @@ exports.register = async (userData) => {
     })
 
     return user
+}
+
+exports.login = async (userData, userAgent, ipAddress) => {
+    const { email, password } = userData
+
+    const user = await User.findOne({
+        email: email.toLowerCase(),
+    }).select('+password')
+
+    if (!user || !user.isActive) {
+        throw createError(401, 'Invalid credentials')
+    }
+
+    const passwordMatch = await bcrypt.compare(password, user.password)
+
+    if (!passwordMatch) {
+        throw createError(401, 'Invalid credentials')
+    }
+
+    // Create session
+    const session = await Session.create({
+        userId: user._id,
+        refreshTokenHash: 'pending',
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        userAgent: userAgent,
+        ipAddress: ipAddress,
+    })
+
+    const accessToken = generateAccessToken(user._id, session._id)
+
+    const refreshToken = generateRefreshToken(user._id, session._id)
+
+    session.refreshTokenHash = hashToken(refreshToken)
+    await session.save()
+
+    return { accessToken, refreshToken, user }
 }
