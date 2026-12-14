@@ -4,6 +4,8 @@ const cors = require('cors')
 const cookieParser = require('cookie-parser')
 
 const authRoutes = require('./routes/authRoutes')
+const userRoutes = require('./routes/userRoute')
+const authenticate = require('./middleware/authMiddleware')
 
 const app = express()
 
@@ -18,6 +20,8 @@ app.use(
 )
 
 app.use('/api/auth', authRoutes)
+app.use(authenticate)
+app.use('/api/user', userRoutes)
 
 app.use(errorMiddleware)
 
