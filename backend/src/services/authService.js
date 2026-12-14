@@ -2,6 +2,7 @@ const User = require('../models/User')
 const Session = require('../models/Session')
 const bcrypt = require('bcrypt')
 const createError = require('../utils/response')
+const jwt = require('jsonwebtoken')
 const {
     generateAccessToken,
     generateRefreshToken,
