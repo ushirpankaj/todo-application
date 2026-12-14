@@ -16,9 +16,7 @@ export const AuthProvider = ({ children }) => {
 
                 setAccessToken(response.data.accessToken)
 
-                const userResponse = await api.get('/auth/me')
-
-                setUser(userResponse.data.user)
+                setUser(response.data.user)
             } catch (error) {
                 setAccessToken(null)
                 setUser(null)
@@ -39,9 +37,7 @@ export const AuthProvider = ({ children }) => {
 
         setAccessToken(response.data.accessToken)
 
-        const userResponse = await api.get('/auth/me')
-
-        setUser(userResponse.data.user)
+        setUser(response.data.user)
     }
 
     // Logout

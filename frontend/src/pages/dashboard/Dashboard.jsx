@@ -1,7 +1,12 @@
+import Navbar from '../../components/Navbar'
+import { useAuth } from '../../context/AuthContext'
+
 const Dashboard = () => {
+    const { user, logout } = useAuth()
+
     return (
         <div>
-            <div>Dashboard</div>
+            <Navbar />
         </div>
     )
 }
