@@ -1,4 +1,4 @@
-const { setRefreshCookie } = require('../utils/cookie')
+const { setRefreshCookie, clearRefreshCookie } = require('../utils/cookie')
 const createError = require('../utils/response')
 const authService = require('../services/authService')
 
@@ -41,6 +41,28 @@ exports.login = async (req, res, next) => {
             },
         })
     } catch (error) {
+        next(error)
+    }
+}
+
+exports.refresh = async (req, res, next) => {
+    try {
+        const refreshToken = req.cookies.refreshToken
+
+        if (!refreshToken) {
+            throw createError(401, 'Refresh token missing')
+        }
+
+        const { newRefreshToken, newAccessToken } =
+            await authService.refresh(refreshToken)
+
+        setRefreshCookie(res, newRefreshToken)
+
+        return res.status(200).json({
+            accessToken: newAccessToken,
+        })
+    } catch (error) {
+        clearRefreshCookie(res)
         next(error)
     }
 }
