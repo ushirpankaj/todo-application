@@ -98,3 +98,48 @@ exports.login = async (userData, userAgent, ipAddress) => {
 
     return { accessToken, refreshToken, user }
 }
+
+exports.refresh = async (refreshToken) => {
+    // Verify JWT
+    const decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, {
+        algorithms: ['HS256'],
+    })
+
+    if (decoded.type !== 'refresh') {
+        throw createError(401, 'Invalid token type')
+    }
+
+    // Find session
+    const session = await Session.findOne({
+        _id: decoded.sid,
+        userId: decoded.sub,
+        refreshTokenHash: hashToken(refreshToken),
+        revokedAt: null,
+        expiresAt: { $gt: new Date() },
+    })
+
+    if (!session) {
+        throw createError(401, 'Session expired or revoked')
+    }
+
+    const user = await User.findOne({
+        _id: decoded.sub,
+        isActive: true,
+    })
+
+    if (!user) {
+        throw createError(401, 'User unavailable')
+    }
+
+    // Generate rotated refresh token
+    const newRefreshToken = generateRefreshToken(user._id, session._id)
+
+    const newAccessToken = generateAccessToken(user._id, session._id)
+
+    // Update refresh token hash
+    session.refreshTokenHash = hashToken(newRefreshToken)
+
+    await session.save()
+
+    return { newRefreshToken, newAccessToken }
+}
