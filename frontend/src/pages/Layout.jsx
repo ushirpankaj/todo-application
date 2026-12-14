@@ -7,7 +7,7 @@ const Layout = () => {
         <>
             <Header />
 
-            <main className="main-content">
+            <main style={{ margin: '50px' }}>
                 <Outlet />
             </main>
 
