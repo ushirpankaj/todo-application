@@ -66,3 +66,22 @@ exports.refresh = async (req, res, next) => {
         next(error)
     }
 }
+
+exports.logout = async (req, res, next) => {
+    try {
+        const refreshToken = req.cookies.refreshToken
+
+        if (!refreshToken) {
+            throw createError(401, 'refresh token missing')
+        }
+
+        await authService.logout(refreshToken)
+        clearRefreshCookie(res)
+
+        return res.status(200).json({
+            message: 'Logout successful',
+        })
+    } catch (error) {
+        next(error)
+    }
+}

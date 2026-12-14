@@ -144,3 +144,21 @@ exports.refresh = async (refreshToken) => {
 
     return { newRefreshToken, newAccessToken }
 }
+
+exports.logout = async (refreshToken) => {
+    const decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET)
+
+    await Session.findOneAndUpdate(
+        {
+            _id: decoded.sid,
+            userId: decoded.sub,
+            refreshTokenHash: hashToken(refreshToken),
+            revokedAt: null,
+        },
+        {
+            $set: {
+                revokedAt: new Date(),
+            },
+        },
+    )
+}
