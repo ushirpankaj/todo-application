@@ -142,7 +142,11 @@ exports.refresh = async (refreshToken) => {
 
     await session.save()
 
-    return { newRefreshToken, newAccessToken }
+    return {
+        newRefreshToken,
+        newAccessToken,
+        user: { name: user.name, email: user.email },
+    }
 }
 
 exports.logout = async (refreshToken) => {

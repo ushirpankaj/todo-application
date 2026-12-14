@@ -1,10 +1,10 @@
-import { useState } from 'react'
 import './navbar.css'
 import { useAuth } from '../context/AuthContext'
+import { useNavigate } from 'react-router-dom'
 
 const Navbar = () => {
-    const [menuOpen, setMenuOpen] = useState(false)
     const { logout } = useAuth()
+    const navigate = useNavigate()
 
     // Logout
     const handleLogout = async () => {
@@ -17,22 +17,12 @@ const Navbar = () => {
     }
 
     return (
-        <nav className="navbar">
-            <div className="nav-logo">TODO</div>
-            <button
-                className="menu-toggle"
-                onClick={() => setMenuOpen(!menuOpen)}
-                aria-label="Toggle navigation"
-                aria-expanded={menuOpen}
-            >
-                ☰
+        <header className="header">
+            <h2 className="logo">TODO</h2>
+            <button onClick={handleLogout} className="logoutButton">
+                Logout
             </button>
-            <ul className={`nav-links ${menuOpen ? 'active' : ''}`}>
-                <li>
-                    <a onClick={handleLogout}>Logout</a>
-                </li>
-            </ul>
-        </nav>
+        </header>
     )
 }
 

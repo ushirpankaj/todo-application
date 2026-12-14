@@ -53,13 +53,14 @@ exports.refresh = async (req, res, next) => {
             throw createError(401, 'Refresh token missing')
         }
 
-        const { newRefreshToken, newAccessToken } =
+        const { newRefreshToken, newAccessToken, user } =
             await authService.refresh(refreshToken)
 
         setRefreshCookie(res, newRefreshToken)
 
         return res.status(200).json({
             accessToken: newAccessToken,
+            user: user,
         })
     } catch (error) {
         clearRefreshCookie(res)
