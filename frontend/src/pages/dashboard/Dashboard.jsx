@@ -4,11 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 const Dashboard = () => {
     const { user, logout } = useAuth()
 
-    return (
-        <div>
-            <Navbar />
-        </div>
-    )
+    return <div>Hello World</div>
 }
 
 export default Dashboard
