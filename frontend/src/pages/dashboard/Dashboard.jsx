@@ -5,6 +5,7 @@ import TodoItem from './TodoItem'
 import './Todo.css'
 import api from '../../api/axios'
 import { ToastContainer, toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
 const Dashboard = () => {
     const [todos, setTodos] = useState([])
@@ -20,8 +21,8 @@ const Dashboard = () => {
     // Delete Todo
     const handleDelete = async (id) => {
         const response = await api.delete(`/todo/${id}`)
-        toast(response.data.message)
-        window.location.reload()
+        setTodos((prevTodos) => prevTodos.filter((todo) => todo._id !== id))
+        toast.success(response.data.message)
     }
 
     // Edit Todo
