@@ -23,7 +23,23 @@ exports.getById = async (id, userId) => {
     return todo
 }
 
-exports.update = async () => {}
+exports.update = async (body, userId) => {
+    const todo = await this.getById(body._id, userId)
+
+    const updatedTodo = await Todo.findOneAndUpdate(
+        { _id: todo._id, userId },
+        {
+            title: body.title,
+            description: body.description,
+        },
+        {
+            new: true,
+            runValidators: true,
+        },
+    )
+
+    return updatedTodo
+}
 
 exports.delete = async (id, userId) => {
     await this.getById(id, userId)

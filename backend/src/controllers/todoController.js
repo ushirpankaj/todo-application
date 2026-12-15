@@ -35,6 +35,9 @@ exports.getById = async (req, res, next) => {
 
 exports.update = async (req, res, next) => {
     try {
+        const todo = await todoService.update(req.body, req.user.id)
+
+        return res.status(200).json({ success: true, todo })
     } catch (error) {
         next(error)
     }
