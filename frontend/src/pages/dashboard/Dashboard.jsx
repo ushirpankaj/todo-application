@@ -11,6 +11,7 @@ import TodoModal from './TodoModal'
 const Dashboard = () => {
     const [todos, setTodos] = useState([])
     const [showModal, setShowModal] = useState(false)
+    const [selectedTodo, setSelectedTodo] = useState(null)
 
     useEffect(() => {
         async function fetchData() {
@@ -20,17 +21,39 @@ const Dashboard = () => {
         fetchData()
     }, [])
 
-    // Add Todo
-    const handleAdd = async (formData) => {
+    // Add/Edit Todo
+    const handleSubmit = async (formData) => {
         try {
-            const response = await api.post('/todo/create', formData)
+            let response
 
-            // Add newly created todo to the list
-            setTodos((prevTodos) => [response.data.todo, ...prevTodos])
+            if ('_id' in formData) {
+                // Update existing Todo
+                response = await api.put('/todo/update', formData)
+
+                setTodos((prevTodos) =>
+                    prevTodos.map((todo) =>
+                        todo._id === formData._id ? response.data.todo : todo,
+                    ),
+                )
+
+                toast.success(
+                    response.data.message || 'Todo updated successfully',
+                )
+            } else {
+                // Create new Todo
+                response = await api.post('/todo/create', formData)
+
+                setTodos((prevTodos) => [response.data.todo, ...prevTodos])
+
+                toast.success(
+                    response.data.message || 'Todo added successfully',
+                )
+            }
+
             setShowModal(false)
-            toast.success(response.data.message || 'Todo added successfully')
+            setSelectedTodo(null)
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Failed to add todo')
+            toast.error(error.response?.data?.message || 'Something went wrong')
         }
     }
 
@@ -43,7 +66,13 @@ const Dashboard = () => {
 
     // Edit Todo
     const handleEdit = (todo) => {
-        console.log('Edit Todo:', todo)
+        setSelectedTodo(todo)
+        setShowModal(true)
+    }
+
+    const onCloseModal = () => {
+        setShowModal(false)
+        setSelectedTodo(null)
     }
 
     return (
@@ -73,8 +102,9 @@ const Dashboard = () => {
 
             {showModal && (
                 <TodoModal
-                    onClose={() => setShowModal(false)}
-                    onAdd={handleAdd}
+                    onClose={onCloseModal}
+                    onSubmit={handleSubmit}
+                    selectedTodo={selectedTodo}
                 />
             )}
         </div>

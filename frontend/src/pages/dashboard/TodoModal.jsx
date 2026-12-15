@@ -1,11 +1,26 @@
 import './modal.css'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
-const TodoModal = ({ onClose, onAdd }) => {
+const TodoModal = ({ onClose, onSubmit, selectedTodo }) => {
     const [formData, setFormData] = useState({
         title: '',
         description: '',
     })
+
+    useEffect(() => {
+        if (selectedTodo) {
+            setFormData({
+                _id: selectedTodo._id,
+                title: selectedTodo.title || '',
+                description: selectedTodo.description || '',
+            })
+        } else {
+            setFormData({
+                title: '',
+                description: '',
+            })
+        }
+    }, [selectedTodo])
 
     const handleChange = (e) => {
         setFormData({
@@ -17,14 +32,16 @@ const TodoModal = ({ onClose, onAdd }) => {
     const handleSubmit = (e) => {
         e.preventDefault()
 
-        onAdd(formData)
+        onSubmit(formData)
     }
+
+    const isEdit = Boolean(selectedTodo)
 
     return (
         <div className="modal-overlay" onClick={onClose}>
             <div className="modal-content" onClick={(e) => e.stopPropagation()}>
                 <div className="modal-header">
-                    <h2>Add New Todo</h2>
+                    <h2>{isEdit ? 'Edit Todo' : 'Add New Todo'}</h2>
 
                     <button
                         type="button"
@@ -70,7 +87,7 @@ const TodoModal = ({ onClose, onAdd }) => {
                         </button>
 
                         <button type="submit" className="save-btn">
-                            Add Todo
+                            {isEdit ? 'Update Todo' : 'Add Todo'}
                         </button>
                     </div>
                 </form>
