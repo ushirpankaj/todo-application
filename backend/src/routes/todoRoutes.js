@@ -7,5 +7,6 @@ router.get('/', todoController.getAll)
 router.get('/:id', todoController.getById)
 router.put('/update', todoController.update)
 router.delete('/:id', todoController.delete)
+router.patch('/updatecompleted/:id', todoController.updatecompleted)
 
 module.exports = router

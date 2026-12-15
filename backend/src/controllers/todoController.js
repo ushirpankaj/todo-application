@@ -1,3 +1,4 @@
+const { findOneAndUpdate } = require('../models/Todo')
 const todoService = require('../services/todoService')
 
 exports.create = async (req, res, next) => {
@@ -50,6 +51,19 @@ exports.delete = async (req, res, next) => {
         return res
             .status(200)
             .json({ success: true, message: 'Todo item deleted successfully' })
+    } catch (error) {
+        next(error)
+    }
+}
+
+exports.updatecompleted = async (req, res, next) => {
+    try {
+        const updatedTodo = await todoService.updatecompleted(
+            req.params.id,
+            req.body,
+        )
+
+        return res.status(200).json({ success: true, updatedTodo })
     } catch (error) {
         next(error)
     }
