@@ -75,6 +75,26 @@ const Dashboard = () => {
         setSelectedTodo(null)
     }
 
+    const handleToggle = async (id, completed) => {
+        try {
+            const response = await api.patch(`/todo/updatecompleted/${id}`, {
+                completed,
+            })
+
+            setTodos((prevTodos) =>
+                prevTodos.map((todo) =>
+                    todo._id === id ? { ...todo, completed } : todo,
+                ),
+            )
+
+            toast.success('Todo status updated')
+        } catch (error) {
+            toast.error(
+                error.response?.data?.message || 'Failed to update status',
+            )
+        }
+    }
+
     return (
         <div className="todo-container">
             <ToastContainer />
@@ -92,6 +112,7 @@ const Dashboard = () => {
                         todo={todo}
                         onDelete={handleDelete}
                         onEdit={handleEdit}
+                        onToggle={handleToggle}
                     />
                 ))}
 

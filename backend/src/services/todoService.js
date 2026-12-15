@@ -47,7 +47,7 @@ exports.delete = async (id, userId) => {
     await Todo.deleteOne({ _id: id, userId: userId })
 }
 
-exports.updatecompleted = async (id, body) => {
+exports.updatecompleted = async (id, body, userId) => {
     const updatedTodo = await Todo.findOneAndUpdate(
         { _id: id, userId },
         { completed: body.completed },

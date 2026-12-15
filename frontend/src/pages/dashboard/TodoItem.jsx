@@ -2,11 +2,15 @@ import './todo.css'
 
 import React from 'react'
 
-const TodoItem = ({ todo, onDelete, onEdit }) => {
+const TodoItem = ({ todo, onDelete, onEdit, onToggle }) => {
     return (
         <div className="todo-item">
             <div className="todo-content">
-                <input type="checkbox" checked={todo.completed} readOnly />
+                <input
+                    type="checkbox"
+                    checked={todo.completed}
+                    onChange={() => onToggle(todo._id, !todo.completed)}
+                />
 
                 <div className="todo-details">
                     <h3>{todo.title}</h3>

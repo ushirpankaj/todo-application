@@ -61,6 +61,7 @@ exports.updatecompleted = async (req, res, next) => {
         const updatedTodo = await todoService.updatecompleted(
             req.params.id,
             req.body,
+            req.user.id,
         )
 
         return res.status(200).json({ success: true, updatedTodo })
