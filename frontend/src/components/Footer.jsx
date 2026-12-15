@@ -2,8 +2,8 @@ import './navbar.css'
 
 const Footer = () => {
     return (
-        <footer style={{ position: 'fixed', bottom: 0 }}>
-            <p>© 2026 My Website. All rights reserved.</p>
+        <footer className="footer">
+            <p>© 2026 Todo App. All rights reserved.</p>
         </footer>
     )
 }
